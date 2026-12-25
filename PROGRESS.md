@@ -4,29 +4,28 @@ Last updated: 2026-12-25
 
 ## Current Phase
 
-Phase 0: Project Setup (not started, waiting for approval of the initial documents)
+Module-by-module review of the finished MVP
 
 ## Completed
 
-- Project scope defined
-- Core technology stack selected
+- MVP implemented with tests: customers, login, accounts, deposits, withdrawals, transfers, transaction history
+- API documentation, Postman collection, Docker setup
 
-## In Progress
+## Review
 
-- Review of the initial documents
+A module is done when I can explain it without looking at the code, and its entries in `DECISIONS.md` are written.
 
-## Pending in Phase 0
+- [ ] 1. Customer: layers, dependency injection, DTO, validation, error handling
+- [ ] 2. Login: filter chain, BCrypt, JWT
+- [ ] 3. Account: entity mapping, lazy loading, Flyway, ownership
+- [ ] 4. Deposit and withdrawal: `BigDecimal`, `@Transactional`, row locks
+- [ ] 5. Transfer and history: atomicity, deadlocks, paging
+- [ ] 6. Tests: unit tests with mocks, integration tests with PostgreSQL
 
-- [ ] Approve the initial documents
-- [ ] Choose the Spring Boot version
-- [ ] Create the GitHub repository and add the documents
-- [ ] Create the Spring Boot project with Maven and Java 21
-- [ ] Verify that the application starts and the default test passes
+## After the Review
 
-## Next Task
-
-Approve the initial documents, then choose the Spring Boot version.
+- [ ] Add one small feature from start to finish by myself
 
 ## Known Issues
 
-None.
+See Known Limitations in `README.md`.

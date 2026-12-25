@@ -4,13 +4,20 @@ Why the project is built the way it is. Entries are written by me, in my own wor
 
 ## To Write
 
-Already chosen, reasons not written yet:
+Already chosen, reasons not written yet. Write each one while reviewing its module:
 
 - [ ] Java 21
+- [ ] Spring Boot 4.2
 - [ ] PostgreSQL
 - [ ] Layered architecture
-
-Undecided topics are listed under Open Decisions in `PROJECT_CONTEXT.md`.
+- [ ] Flyway instead of Hibernate creating the tables
+- [ ] Customer and user as one entity
+- [ ] JWT instead of server-side sessions
+- [ ] 404 instead of 403 for somebody else's account
+- [ ] Closing accounts instead of deleting them
+- [ ] One transaction row per affected account
+- [ ] Pessimistic instead of optimistic locking
+- [ ] Tests against real PostgreSQL instead of H2
 
 ## Template
 
