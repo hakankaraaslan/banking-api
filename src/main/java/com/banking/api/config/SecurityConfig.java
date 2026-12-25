@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -23,8 +24,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         // Without this an unexpected 500 would be reported as 401
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/customers").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/customers", "/api/auth/login").permitAll()
                         .anyRequest().authenticated())
+                // Reads "Authorization: Bearer <token>" and verifies it with the JwtDecoder bean
+                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();
     }
 

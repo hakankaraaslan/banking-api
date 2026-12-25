@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -72,9 +71,5 @@ class CustomerRegistrationIntegrationTest extends IntegrationTest {
                 .content("""
                         {"firstName": "%s", "lastName": "Lovelace", "email": "%s", "password": "%s"}
                         """.formatted(firstName, email, password)));
-    }
-
-    private String uniqueEmail() {
-        return "ada-" + UUID.randomUUID() + "@example.com";
     }
 }

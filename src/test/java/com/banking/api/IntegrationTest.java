@@ -1,17 +1,57 @@
 package com.banking.api;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Base class: full application context, HTTP calls through MockMvc, real PostgreSQL. */
-@SpringBootTest
+@SpringBootTest(properties = "jwt.secret=test-only-secret-with-at-least-32-characters")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 abstract class IntegrationTest {
 
+    protected static final String PASSWORD = "correct-password";
+
     @Autowired
     protected MockMvc mockMvc;
+
+    protected String uniqueEmail() {
+        return "ada-" + UUID.randomUUID() + "@example.com";
+    }
+
+    /** Registers a customer and returns the generated email. */
+    protected String registerCustomer() throws Exception {
+        String email = uniqueEmail();
+        mockMvc.perform(post("/api/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"firstName": "Ada", "lastName": "Lovelace", "email": "%s", "password": "%s"}
+                                """.formatted(email, PASSWORD)))
+                .andExpect(status().isCreated());
+        return email;
+    }
+
+    /** Returns the value for the Authorization header. */
+    protected String login(String email) throws Exception {
+        String body = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "password": "%s"}
+                                """.formatted(email, PASSWORD)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return "Bearer " + JsonPath.read(body, "$.accessToken");
+    }
+
+    protected String registerAndLogin() throws Exception {
+        return login(registerCustomer());
+    }
 }

@@ -34,6 +34,11 @@ public class Customer {
         this.createdAt = Instant.now();
     }
 
+    public void rename(String firstName, String lastName) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
+
     public Long getId() {
         return id;
     }
