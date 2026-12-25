@@ -25,6 +25,7 @@ public class SecurityConfig {
                         // Without this an unexpected 500 would be reported as 401
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/customers", "/api/auth/login").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
                 // Reads "Authorization: Bearer <token>" and verifies it with the JwtDecoder bean
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))

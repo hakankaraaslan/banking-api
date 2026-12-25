@@ -6,6 +6,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
+      # Only reachable from this computer, so that IntelliJ can connect
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -14,6 +15,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Starts only with: docker compose --profile app up --build
+  app:
+    build: .
+    profiles: [app]
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db-data:
