@@ -35,6 +35,8 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
+If the database does not start because port 5432 is already in use, for example by a local PostgreSQL, set `DB_PORT=5433` in `.env`.
+
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - Postman: import `postman/banking-api.postman_collection.json` and run the requests from top to bottom
 
