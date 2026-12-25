@@ -5,13 +5,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 /** Base class: full application context, HTTP calls through MockMvc, real PostgreSQL. */
 @SpringBootTest(properties = "jwt.secret=test-only-secret-with-at-least-32-characters")
@@ -23,6 +26,9 @@ abstract class IntegrationTest {
 
     @Autowired
     protected MockMvc mockMvc;
+
+    @Autowired
+    protected JdbcTemplate jdbcTemplate;
 
     protected String uniqueEmail() {
         return "ada-" + UUID.randomUUID() + "@example.com";
@@ -65,5 +71,17 @@ abstract class IntegrationTest {
 
     protected int openAccountId(String token) throws Exception {
         return JsonPath.read(openAccount(token), "$.id");
+    }
+
+    /** Sends a deposit or a withdrawal. */
+    protected ResultActions moveMoney(String token, int accountId, String operation, String amount) throws Exception {
+        return mockMvc.perform(post("/api/accounts/{id}/{operation}", accountId, operation)
+                .header(AUTHORIZATION, token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\": %s}".formatted(amount)));
+    }
+
+    protected BigDecimal balanceOf(int accountId) {
+        return jdbcTemplate.queryForObject("SELECT balance FROM accounts WHERE id = ?", BigDecimal.class, accountId);
     }
 }

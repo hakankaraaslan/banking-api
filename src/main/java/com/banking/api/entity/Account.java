@@ -52,6 +52,20 @@ public class Account {
         this.createdAt = Instant.now();
     }
 
+    public void deposit(BigDecimal amount) {
+        requireActive();
+        balance = balance.add(amount);
+    }
+
+    public void withdraw(BigDecimal amount) {
+        requireActive();
+        // compareTo, not equals: for BigDecimal, 1.0 and 1.00 are not equal
+        if (balance.compareTo(amount) < 0) {
+            throw new BusinessRuleException("Insufficient balance");
+        }
+        balance = balance.subtract(amount);
+    }
+
     public void close() {
         requireActive();
         if (balance.signum() != 0) {
