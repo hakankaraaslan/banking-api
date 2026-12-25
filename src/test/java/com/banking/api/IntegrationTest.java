@@ -81,6 +81,16 @@ abstract class IntegrationTest {
                 .content("{\"amount\": %s}".formatted(amount)));
     }
 
+    protected ResultActions transfer(
+            String token, int sourceAccountId, String destinationAccountNumber, String amount) throws Exception {
+        return mockMvc.perform(post("/api/transfers")
+                .header(AUTHORIZATION, token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"sourceAccountId": %d, "destinationAccountNumber": "%s", "amount": %s}
+                        """.formatted(sourceAccountId, destinationAccountNumber, amount)));
+    }
+
     protected BigDecimal balanceOf(int accountId) {
         return jdbcTemplate.queryForObject("SELECT balance FROM accounts WHERE id = ?", BigDecimal.class, accountId);
     }
