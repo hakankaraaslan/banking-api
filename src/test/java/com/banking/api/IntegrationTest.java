@@ -1,5 +1,6 @@
 package com.banking.api;
 
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -53,5 +54,16 @@ abstract class IntegrationTest {
 
     protected String registerAndLogin() throws Exception {
         return login(registerCustomer());
+    }
+
+    /** Opens an account and returns its response body, to be read with JsonPath. */
+    protected String openAccount(String token) throws Exception {
+        return mockMvc.perform(post("/api/accounts").header(AUTHORIZATION, token))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    protected int openAccountId(String token) throws Exception {
+        return JsonPath.read(openAccount(token), "$.id");
     }
 }
